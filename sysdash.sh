@@ -5,7 +5,6 @@
 # PROJET SYSDASH
 # Tableau de bord systeme
 # ==========================================
-
 # Gestion de l'option --help
 if [[ "$1" == "--help" ]]; then
     echo "===================================="
@@ -27,14 +26,19 @@ fi
 
 calcul_cpu() {
 
-    read cpu user nice system idle iowait irq softirq steal rest < /proc/stat
+    if [[ ! -r /proc/stat ]]; then
+        echo "Informations CPU indisponibles."
+        return 1
+    fi
+
+    read -r cpu user nice system idle iowait irq softirq steal rest < /proc/stat
 
     total1=$((user + nice + system + idle + iowait + irq + softirq + steal))
     idle1=$((idle + iowait))
 
     sleep 1
 
-    read cpu user nice system idle iowait irq softirq steal rest < /proc/stat
+    read -r cpu user nice system idle iowait irq softirq steal rest < /proc/stat
 
     total2=$((user + nice + system + idle + iowait + irq + softirq + steal))
     idle2=$((idle + iowait))
@@ -52,47 +56,106 @@ calcul_cpu() {
 }
 
 # ==========================================
-# 2. SURVEILLANCE DU SYSTEME
+# 2. MONITEUR SYSTEME
 # ==========================================
 
 moniteur_systeme() {
 
-    clear
+    local tri touche
 
-    echo "===================================="
-    echo "       MONITEUR SYSTEME"
-    echo "===================================="
+    tri=""
 
-    echo ""
-    echo "---- PROCESSEUR (CPU) ----"
+    echo "Choisissez le type de tri :"
+    echo "1. Trier par CPU"
+    echo "2. Trier par RAM"
 
-    grep -m 1 "model name" /proc/cpuinfo
-    calcul_cpu
+    while [[ "$tri" != "1" && "$tri" != "2" ]]; do
+        read -r -p "Votre choix (1 ou 2) : " tri
+    done
 
-    echo ""
-    echo "---- MEMOIRE RAM ----"
+    while true
+    do
+        clear
 
-    awk '
-    /MemTotal/ {
-        printf "Memoire totale : %.2f MB\n", $2/1024
-    }
-    /MemAvailable/ {
-        printf "Memoire disponible : %.2f MB\n", $2/1024
-    }
-    ' /proc/meminfo
+        echo "===================================="
+        echo "       MONITEUR SYSTEME"
+        echo "===================================="
 
-    echo ""
-    echo "---- CHARGE DU SYSTEME ----"
+        echo ""
+        echo "---- PROCESSEUR (CPU) ----"
 
-    cat /proc/loadavg
+        if [[ -r /proc/cpuinfo ]]; then
+            grep -m 1 "model name" /proc/cpuinfo
+            calcul_cpu
+        else
+            echo "Informations CPU indisponibles."
+        fi
 
-    echo ""
-    echo "---- PROCESSUS EN COURS ----"
+        echo ""
+        echo "---- MEMOIRE RAM ----"
 
-    ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 11
+        if [[ -r /proc/meminfo ]]; then
 
-    echo ""
-    read -p "Appuyez sur Entree pour revenir au menu..."
+            total=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+            available=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
+
+            if [[ -n "$total" && -n "$available" && "$total" -gt 0 ]]; then
+
+                used=$((total - available))
+                ram_percent=$((used * 100 / total))
+
+                echo "RAM totale : $((total / 1024)) MB"
+                echo "RAM utilisee : $((used / 1024)) MB"
+                echo "RAM disponible : $((available / 1024)) MB"
+                echo "Pourcentage RAM utilisee : ${ram_percent}%"
+
+            else
+                echo "Informations RAM invalides."
+            fi
+
+        else
+            echo "Fichier meminfo inaccessible."
+        fi
+
+        echo ""
+        echo "---- LOAD AVERAGE ----"
+
+        if [[ -r /proc/loadavg ]]; then
+            cat /proc/loadavg
+        else
+            echo "Charge systeme indisponible."
+        fi
+
+        echo ""
+        echo "---- PROCESSUS ACTIFS ----"
+
+        if command -v ps >/dev/null 2>&1; then
+
+            if [[ "$tri" == "1" ]]; then
+                echo "Tri par CPU :"
+                ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 6
+            else
+                echo "Tri par RAM :"
+                ps -eo pid,comm,%cpu,%mem --sort=-%mem | head -n 6
+            fi
+
+        else
+            echo "Commande ps indisponible."
+        fi
+
+        echo ""
+        echo "==================================="
+        echo "Actualisation toutes les 2 secondes"
+        echo "Appuyez sur q pour revenir au menu"
+
+        touche=""
+        read -r -t 1 -n 1 touche
+
+        if [[ "$touche" == "q" || "$touche" == "Q" ]]; then
+            break
+        fi
+
+    done
 }
 
 # ==========================================
@@ -314,3 +377,4 @@ do
     esac
 
 done
+
