@@ -30,15 +30,25 @@ calcul_cpu() {
         echo "Informations CPU indisponibles."
         return 1
     fi
-
-    read -r cpu user nice system idle iowait irq softirq steal rest < /proc/stat
+    if ! read -r cpu user nice system idle iowait irq softirq steal rest < /proc/stat; then
+       echo "Erreur lors de la lecture des informations CPU."
+       return 1
+    fi
 
     total1=$((user + nice + system + idle + iowait + irq + softirq + steal))
     idle1=$((idle + iowait))
 
-    sleep 1
+    if command -v sleep >/dev/null 2>&1; then
+        sleep 1
+    else
+        echo "Commande sleep indisponible."
+        return 1
+    fi
 
-    read -r cpu user nice system idle iowait irq softirq steal rest < /proc/stat
+    if ! read -r cpu user nice system idle iowait irq softirq steal rest < /proc/stat; then
+       echo "Erreur lors de la deuxième lecture des informations CPU."
+       return 1
+    fi
 
     total2=$((user + nice + system + idle + iowait + irq + softirq + steal))
     idle2=$((idle + iowait))
@@ -75,7 +85,11 @@ moniteur_systeme() {
 
     while true
     do
+    if command -v clear >/dev/null 2>&1; then
         clear
+    else
+        echo "Commande clear indisponible."
+    fi
 
         echo "===================================="
         echo "       MONITEUR SYSTEME"
@@ -85,19 +99,28 @@ moniteur_systeme() {
         echo "---- PROCESSEUR (CPU) ----"
 
         if [[ -r /proc/cpuinfo ]]; then
-            grep -m 1 "model name" /proc/cpuinfo
+            if command -v grep >/dev/null 2>&1; then
+               grep -m 1 "model name" /proc/cpuinfo
+            else
+               echo "Commande grep indisponible."
+            fi
             calcul_cpu
         else
             echo "Informations CPU indisponibles."
         fi
-
         echo ""
         echo "---- MEMOIRE RAM ----"
 
         if [[ -r /proc/meminfo ]]; then
 
-            total=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
-            available=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
+            if command -v awk >/dev/null 2>&1; then
+                total=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+                available=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
+            else
+                echo "Commande awk indisponible."
+                total=""
+                available=""
+            fi
 
             if [[ -n "$total" && -n "$available" && "$total" -gt 0 ]]; then
 
@@ -121,7 +144,11 @@ moniteur_systeme() {
         echo "---- LOAD AVERAGE ----"
 
         if [[ -r /proc/loadavg ]]; then
-            cat /proc/loadavg
+            if command -v cat >/dev/null 2>&1; then
+                cat /proc/loadavg
+            else
+                echo "Commande cat indisponible."
+            fi
         else
             echo "Charge systeme indisponible."
         fi
@@ -130,15 +157,19 @@ moniteur_systeme() {
         echo "---- PROCESSUS ACTIFS ----"
 
         if command -v ps >/dev/null 2>&1; then
+             if ! command -v head >/dev/null 2>&1; then
+                 echo "Commande head indisponible."
+             else
 
-            if [[ "$tri" == "1" ]]; then
-                echo "Tri par CPU :"
-                ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 6
-            else
-                echo "Tri par RAM :"
-                ps -eo pid,comm,%cpu,%mem --sort=-%mem | head -n 6
+                 if [[ "$tri" == "1" ]]; then
+                     echo "Tri par CPU :"
+                     ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 6
+                 else
+                     echo "Tri par RAM :"
+                     ps -eo pid,comm,%cpu,%mem --sort=-%mem | head -n 6
+                 fi
+
             fi
-
         else
             echo "Commande ps indisponible."
         fi
