@@ -104,7 +104,9 @@ moniteur_systeme() {
             else
                echo "Commande grep indisponible."
             fi
-            calcul_cpu
+            if ! calcul_cpu; then
+                 echo "Utilisation CPU indisponible."
+            fi
         else
             echo "Informations CPU indisponibles."
         fi
