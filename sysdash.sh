@@ -174,7 +174,7 @@ analyse_logs() {
             ;;
 
         5)
-            return
+            return 0
             ;;
 
         *)
@@ -251,7 +251,7 @@ audit_permissions() {
             ;;
 
         4)
-            return
+            return 0
             ;;
 
         *)
@@ -264,12 +264,12 @@ audit_permissions() {
 }
 
 # ==========================================
+# ==========================================
 # 5. MENU PRINCIPAL
 # ==========================================
 
 while true
 do
-
     clear
 
     echo "===================================="
@@ -282,35 +282,33 @@ do
     echo "2. Analyse des logs"
     echo "3. Audit des permissions"
     echo "4. Quitter"
-
     echo ""
-    read -p "Votre choix : " choix
 
-    case $choix in
+    if ! read -r -p "Votre choix : " choix; then
+        echo ""
+        echo "Fin de la saisie. Fermeture de SYSDASH."
+        exit 0
+    fi
 
+    case "$choix" in
         1)
             moniteur_systeme
             ;;
-
         2)
             analyse_logs
             ;;
-
         3)
             audit_permissions
             ;;
-
         4)
             echo ""
             echo "Merci d'avoir utilise SYSDASH !"
             exit 0
             ;;
-
         *)
             echo ""
             echo "Choix invalide !"
-            read -p "Appuyez sur Entree pour recommencer..."
+            read -r -p "Appuyez sur Entree pour recommencer..." || exit 0
             ;;
     esac
-
 done
