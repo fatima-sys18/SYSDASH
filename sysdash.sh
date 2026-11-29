@@ -133,10 +133,16 @@ analyse_logs() {
             echo "---- ERREURS ----"
 
             if [[ -n "$fichier" && -r "$fichier" ]]; then
-                grep -iE "error|fail|critical" "$fichier" | tail -n 20
+                resultat=$(grep -iE "error|fail|critical" "$fichier" | tail -n 20)
+
+                if [[ -n "$resultat" ]]; then
+                    echo "$resultat"
+                else
+                    echo "Aucune erreur trouvee dans les logs."
+                fi
             else
                 echo "Fichier de logs indisponible ou non lisible."
-            fi
+            fi            
             ;;
 
         2)
