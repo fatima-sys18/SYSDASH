@@ -197,6 +197,14 @@ moniteur_systeme() {
 
 analyse_logs() {
 
+    # Verification des commandes necessaires
+    for cmd in clear grep tail; do
+        if ! command -v "$cmd" >/dev/null 2>&1; then
+            echo "Erreur : la commande $cmd est indisponible."
+            return 1
+        fi
+    done
+
     clear
 
     echo "===================================="
@@ -288,6 +296,14 @@ analyse_logs() {
 
 audit_permissions() {
 
+    # Verification des commandes necessaires
+    for cmd in clear ls find; do
+        if ! command -v "$cmd" >/dev/null 2>&1; then
+            echo "Erreur : la commande $cmd est indisponible."
+            return 1
+        fi
+    done
+
     clear
 
     echo "===================================="
@@ -340,7 +356,7 @@ audit_permissions() {
                 echo ""
                 echo "---- FICHIERS EXECUTABLES ----"
 
-                find "$dossier" -type f -executable -print 2>/dev/null
+                find -L "$dossier" -type f -executable -print 2>/dev/null
             else
                 echo "Dossier inexistant !"
             fi
