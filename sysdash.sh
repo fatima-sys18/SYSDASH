@@ -1,4 +1,3 @@
-
 #!/bin/bash
 
 # ==========================================
@@ -238,6 +237,15 @@ analyse_logs() {
 
             if [[ -n "$fichier" && -r "$fichier" ]]; then
                 grep -iE "error|fail|critical" "$fichier" | tail -n 20
+                statuts=("${PIPESTATUS[@]}")
+
+                if (( statuts[1] != 0 )); then
+                    echo "Erreur : impossible de lire les resultats avec tail."
+                elif (( statuts[0] > 1 )); then
+                    echo "Erreur : probleme lors de la recherche dans les logs."
+                elif (( statuts[0] == 1 )); then
+                    echo "Aucune erreur trouvee dans les logs."
+                fi
             else
                 echo "Fichier de logs indisponible ou non lisible."
             fi
@@ -249,8 +257,17 @@ analyse_logs() {
 
             if [[ -n "$fichier" && -r "$fichier" ]]; then
                 grep -iE "warning|warn" "$fichier" | tail -n 20
+                statuts=("${PIPESTATUS[@]}")
+
+                if (( statuts[1] != 0 )); then
+                    echo "Erreur : impossible de lire les resultats avec tail."
+                elif (( statuts[0] > 1 )); then
+                    echo "Erreur : probleme lors de la recherche dans les logs."
+                elif (( statuts[0] == 1 )); then
+                    echo "Aucun avertissement trouve dans les logs."
+                fi
             else
-                echo "Fichier de logs indisponible ou non lisible."
+               echo "Fichier de logs indisponible ou non lisible."
             fi
             ;;
 
@@ -260,6 +277,10 @@ analyse_logs() {
 
             if [[ -n "$fichier" && -r "$fichier" ]]; then
                 tail -n 20 "$fichier"
+
+                if (( $? != 0 )); then
+                    echo "Erreur : impossible de lire les dernieres lignes du fichier."
+                fi
             else
                 echo "Fichier de logs indisponible ou non lisible."
             fi
@@ -272,6 +293,15 @@ analyse_logs() {
                 echo "Le mot recherche ne doit pas etre vide."
             elif [[ -n "$fichier" && -r "$fichier" ]]; then
                 grep -in -- "$mot" "$fichier" | tail -n 20
+                statuts=("${PIPESTATUS[@]}")
+
+                if (( statuts[1] != 0 )); then
+                    echo "Erreur : impossible de lire les resultats avec tail."
+                elif (( statuts[0] > 1 )); then
+                    echo "Erreur : probleme lors de la recherche dans les logs."
+                elif (( statuts[0] == 1 )); then
+                    echo "Aucun resultat trouve pour ce mot."
+                fi
             else
                 echo "Fichier de logs indisponible ou non lisible."
             fi
@@ -327,7 +357,10 @@ audit_permissions() {
             if [[ -d "$dossier" ]]; then
                 echo ""
                 echo "---- PERMISSIONS ----"
-                ls -l "$dossier"
+
+                if ! ls -l "$dossier"; then
+                    echo "Erreur : impossible d'afficher les permissions de ce dossier."
+                fi
             else
                 echo "Dossier inexistant !"
             fi
@@ -341,9 +374,15 @@ audit_permissions() {
                 echo "---- FICHIERS ACCESSIBLES EN ECRITURE PAR TOUS ----"
 
                 find "$dossier" -type f -perm -0002 -print 2>/dev/null
+                statut=$?
 
                 echo ""
-                echo "Analyse terminee."
+
+                if (( statut == 0 )); then
+                     echo "Analyse terminee."
+                else
+                     echo "Attention : analyse incomplete, certains dossiers sont inaccessibles."
+                fi
             else
                 echo "Dossier inexistant !"
             fi
@@ -356,7 +395,12 @@ audit_permissions() {
                 echo ""
                 echo "---- FICHIERS EXECUTABLES ----"
 
-                find -L "$dossier" -type f -executable -print 2>/dev/null
+                if find -L "$dossier" -type f -executable -print 2>/dev/null; then
+                    echo ""
+                    echo "Analyse terminee."
+                else
+                    echo "Erreur : impossible de rechercher les fichiers executables."
+                fi
             else
                 echo "Dossier inexistant !"
             fi
