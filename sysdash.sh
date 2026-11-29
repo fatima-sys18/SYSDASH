@@ -115,15 +115,19 @@ moniteur_systeme() {
         if [[ -r /proc/meminfo ]]; then
 
             if command -v awk >/dev/null 2>&1; then
-                total=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
-                available=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
+                if ! total=$(awk '/MemTotal/ {print $2}' /proc/meminfo) ||
+                   ! available=$(awk '/MemAvailable/ {print $2}' /proc/meminfo); then
+                   echo "Erreur lors de la lecture des informations RAM."
+                   total=""
+                   available=""
+                fi
             else
                 echo "Commande awk indisponible."
                 total=""
                 available=""
             fi
 
-            if [[ -n "$total" && -n "$available" && "$total" -gt 0 ]]; then
+            if [[ "$total" =~ ^[0-9]+$ && "$available" =~ ^[0-9]+$ ]] && (( total > 0 )); then
 
                 used=$((total - available))
                 ram_percent=$((used * 100 / total))
@@ -146,7 +150,9 @@ moniteur_systeme() {
 
         if [[ -r /proc/loadavg ]]; then
             if command -v cat >/dev/null 2>&1; then
-                cat /proc/loadavg
+                if ! cat /proc/loadavg; then
+                    echo "Erreur lors de la lecture du Load Average."
+                fi
             else
                 echo "Commande cat indisponible."
             fi
@@ -165,9 +171,15 @@ moniteur_systeme() {
                  if [[ "$tri" == "1" ]]; then
                      echo "Tri par CPU :"
                      ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 6
+                     statuts=("${PIPESTATUS[@]}")                 
                  else
                      echo "Tri par RAM :"
                      ps -eo pid,comm,%cpu,%mem --sort=-%mem | head -n 6
+                     statuts=("${PIPESTATUS[@]}")                 
+                 fi
+
+                 if (( statuts[0] != 0 || statuts[1] != 0 )); then
+                     echo "Erreur : impossible d'afficher les processus actifs."
                  fi
 
             fi
@@ -276,9 +288,7 @@ analyse_logs() {
             echo "---- DERNIERES LIGNES ----"
 
             if [[ -n "$fichier" && -r "$fichier" ]]; then
-                tail -n 20 "$fichier"
-
-                if (( $? != 0 )); then
+                if ! tail -n 20 "$fichier"; then
                     echo "Erreur : impossible de lire les dernieres lignes du fichier."
                 fi
             else
