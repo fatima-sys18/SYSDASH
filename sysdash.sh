@@ -115,7 +115,6 @@ analyse_logs() {
     echo "5. Retour au menu"
 
     echo ""
-    read -p "Votre choix : " choix_log
 
     # Recherche dans les journaux systeme
     if [[ -f /var/log/syslog ]]; then
@@ -211,7 +210,6 @@ audit_permissions() {
     echo "4. Retour au menu"
 
     echo ""
-    read -p "Votre choix : " choix_perm
 
     case $choix_perm in
 
