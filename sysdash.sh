@@ -56,13 +56,25 @@ do
 
     case "$choix" in
         1)
-            echo "Module de surveillance a integrer."
+            if declare -F moniteur_systeme > /dev/null; then
+                moniteur_systeme
+            else
+                echo "Module de surveillance non disponible."
+            fi
             ;;
         2)
-            echo "Module logs a integrer."
+            if declare -F analyse_logs > /dev/null; then
+                analyse_logs
+            else
+                echo "Module logs non disponible."
+            fi
             ;;
         3)
-            echo "Module audit a integrer."
+            if declare -F audit_permissions > /dev/null; then
+                audit_permissions
+            else
+                echo "Module audit non disponible."
+            fi
             ;;
         4)
             echo "Merci d'avoir utilise SYSDASH !"
