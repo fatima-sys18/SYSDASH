@@ -74,20 +74,25 @@ permissions_faibles() {
 # Fonction 3 : detecter les fichiers SUID et SGID
 detecter_suid_sgid() {
     local dossiers=("/usr/bin" "/usr/sbin" "/bin" "/sbin")
-
-    if [[ ! -d "$dossier" || ! -r "$dossier" ]]; then
-        echo "Erreur : dossier inaccessible : $dossier"
-        return 1
-    fi
+    local dossier
 
     echo ""
     echo "Fichiers avec le bit SUID :"
+
     for dossier in "${dossiers[@]}"; do
-    find "$dossier" -type f -perm -4000 -print 2>/dev/null
-done
+        if [[ -d "$dossier" && -r "$dossier" ]]; then
+            find "$dossier" -type f -perm -4000 -print 2>/dev/null
+        fi
+    done
+
+    echo ""
+    echo "Fichiers avec le bit SGID :"
+
     for dossier in "${dossiers[@]}"; do
-    find "$dossier" -type f -perm -2000 -print 2>/dev/null
-done
+        if [[ -d "$dossier" && -r "$dossier" ]]; then
+            find "$dossier" -type f -perm -2000 -print 2>/dev/null
+        fi
+    done
 }
 
 # Fonction 4 : afficher le umask
