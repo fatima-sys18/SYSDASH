@@ -68,11 +68,9 @@ while true; do
             exit 0
             ;;
         *)
-            echo "Choix invalide !"
-            continue
+           echo " Choix invalide !"
+            read -r -p "Appuyez sur Entree pour revenir au menu..." || exit 0
             ;;
     esac
-
-    read -r -p "Appuyez sur Entree pour revenir au menu..." || exit 0
 done
 
