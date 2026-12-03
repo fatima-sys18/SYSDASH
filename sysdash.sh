@@ -6,14 +6,20 @@
 # Tableau de bord systeme
 # ==========================================
 
+# Codes de retour :
+#   0   = execution normale (quitter, --help)
+#   1   = option inconnue
+#   130 = interruption Ctrl+C (SIGINT)
+#   143 = arret par SIGTERM
+
 # Gestion de l'option --help
 if [[ "$1" == "--help" ]]; then
     echo "===================================="
     echo "          AIDE - SYSDASH"
     echo "===================================="
-    echo "Utilisation : ./sysdash.sh [option]"
+    echo "Utilisation : ./sysdash.sh [--help]"
     echo ""
-    echo "Options disponibles :"
+    echo "Menu interactif :"
     echo "1 : Surveillance du systeme"
     echo "2 : Analyse des logs"
     echo "3 : Audit des permissions"
