@@ -20,7 +20,12 @@ if [[ "$1" == "--help" ]]; then
     echo "4 : Quitter"
     exit 0
 fi
-
+# Gestion des arguments invalides
+if [[ $# -gt 0 ]]; then
+    echo "Erreur : option inconnue '$1'." >&2
+    echo "Utilisez ./sysdash.sh --help pour afficher l'aide." >&2
+    exit 1
+fi
 # ==========================================
 # 1. CALCUL DE L'UTILISATION DU CPU
 # ==========================================
@@ -273,6 +278,10 @@ audit_permissions() {
 # ==========================================
 # 5. MENU PRINCIPAL
 # ==========================================
+# Sortie propre sur Ctrl+C ou arret du processus
+
+trap 'echo; echo "Arret de SYSDASH. Au revoir !"; exit 130' INT
+trap 'exit 143' TERM
 
 while true
 do
