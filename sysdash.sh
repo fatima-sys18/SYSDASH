@@ -6,14 +6,11 @@
 # Tableau de bord systeme
 # ==========================================
 
-# Gestion de l'aide
+# Gestion de --help
 if [[ "$1" == "--help" ]]; then
-    echo "===================================="
-    echo "          AIDE - SYSDASH"
-    echo "===================================="
+    echo "AIDE - SYSDASH"
     echo "Utilisation : ./sysdash.sh [option]"
-    echo ""
-    echo "Options disponibles :"
+    echo "Options :"
     echo "1 : Surveillance du systeme"
     echo "2 : Analyse des logs"
     echo "3 : Audit des permissions"
@@ -24,35 +21,25 @@ fi
 # Gestion des arguments invalides
 if [[ $# -gt 0 ]]; then
     echo "Erreur : option inconnue '$1'."
-    echo "Utilisez ./sysdash.sh --help pour afficher l'aide."
+    echo "Utilisez ./sysdash.sh --help"
     exit 1
 fi
 
-# ==========================================
 # MENU PRINCIPAL
-# ==========================================
-
-while true
-do
+while true; do
     clear
 
     echo "===================================="
-    echo "              SYSDASH"
-    echo "       TABLEAU DE BORD SYSTEME"
+    echo "          SYSDASH"
+    echo "     TABLEAU DE BORD SYSTEME"
     echo "===================================="
-
-    echo ""
     echo "1. Surveillance du systeme"
     echo "2. Analyse des logs"
     echo "3. Audit des permissions"
     echo "4. Quitter"
-    echo ""
+    echo "===================================="
 
-    if ! read -r -p "Votre choix : " choix; then
-        echo ""
-        echo "Fin de la saisie. Fermeture de SYSDASH."
-        exit 0
-    fi
+    read -r -p "Votre choix : " choix || exit 0
 
     case "$choix" in
         1)
@@ -81,11 +68,11 @@ do
             exit 0
             ;;
         *)
-            echo "Erreur : choix invalide !"
+            echo "Choix invalide !"
+            continue
             ;;
     esac
 
-    echo ""
     read -r -p "Appuyez sur Entree pour revenir au menu..." || exit 0
 done
 
