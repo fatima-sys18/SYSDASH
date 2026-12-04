@@ -4,21 +4,32 @@
 # PROJET SYSDASH
 # Tableau de bord systeme
 # ==========================================
+
+# Codes de retour :
+#   0   = execution normale (quitter, --help)
+#   1   = option inconnue
+#   130 = interruption Ctrl+C (SIGINT)
+#   143 = arret par SIGTERM
 # Gestion de l'option --help
 if [[ "$1" == "--help" ]]; then
     echo "===================================="
     echo "          AIDE - SYSDASH"
     echo "===================================="
-    echo "Utilisation : ./sysdash.sh [option]"
+    echo "Utilisation : ./sysdash.sh [--help]"
     echo ""
-    echo "Options disponibles :"
+    echo "Menu interactif :"
     echo "1 : Surveillance du systeme"
     echo "2 : Analyse des logs"
     echo "3 : Audit des permissions"
     echo "4 : Quitter"
     exit 0
 fi
-
+# Gestion des arguments invalides
+if [[ $# -gt 0 ]]; then
+    echo "Erreur : option inconnue '$1'." >&2
+    echo "Utilisez ./sysdash.sh --help pour afficher l'aide." >&2
+    exit 1
+fi
 # ==========================================
 # 1. CALCUL DE L'UTILISATION DU CPU
 # ==========================================
@@ -260,7 +271,7 @@ analyse_logs() {
                 fi
             else
                 echo "Fichier de logs indisponible ou non lisible."
-            fi
+            fi            
             ;;
 
         2)
@@ -318,7 +329,7 @@ analyse_logs() {
             ;;
 
         5)
-            return
+            return 0
             ;;
 
         *)
@@ -417,7 +428,7 @@ audit_permissions() {
             ;;
 
         4)
-            return
+            return 0
             ;;
 
         *)
@@ -430,12 +441,16 @@ audit_permissions() {
 }
 
 # ==========================================
+# ==========================================
 # 5. MENU PRINCIPAL
 # ==========================================
+# Sortie propre sur Ctrl+C ou arret du processus
+
+trap 'echo; echo "Arret de SYSDASH. Au revoir !"; exit 130' INT
+trap 'exit 143' TERM
 
 while true
 do
-
     clear
 
     echo "===================================="
@@ -448,36 +463,34 @@ do
     echo "2. Analyse des logs"
     echo "3. Audit des permissions"
     echo "4. Quitter"
-
     echo ""
-    read -p "Votre choix : " choix
 
-    case $choix in
+    if ! read -r -p "Votre choix : " choix; then
+        echo ""
+        echo "Fin de la saisie. Fermeture de SYSDASH."
+        exit 0
+    fi
 
+    case "$choix" in
         1)
             moniteur_systeme
             ;;
-
         2)
             analyse_logs
             ;;
-
         3)
             audit_permissions
             ;;
-
         4)
             echo ""
             echo "Merci d'avoir utilise SYSDASH !"
             exit 0
             ;;
-
         *)
             echo ""
             echo "Choix invalide !"
-            read -p "Appuyez sur Entree pour recommencer..."
+            read -r -p "Appuyez sur Entree pour recommencer..." || exit 0
             ;;
     esac
-
 done
 
